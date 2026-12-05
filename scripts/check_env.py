@@ -21,10 +21,12 @@ import toolchain  # noqa: E402
 FONTS = tuple(toolchain.INSTALLED_FONT_NAMES)      # Plex Sans, Plex Serif, Plex Mono
 
 
-def _version(cmd: list[str]) -> str | None:
+def _version(cmd: list[str], timeout: int = 120) -> str | None:
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-    except (OSError, subprocess.TimeoutExpired):
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout"
+    except OSError:
         return None
     return (r.stdout or r.stderr).strip().splitlines()[0] if r.returncode == 0 else None
 
@@ -64,6 +66,7 @@ def main() -> int:
             (problems if required else notes).append(f"{label}: {fix}")
 
     node = _version([toolchain.which("node") or "node", "--version"])
+    node = None if node == "timeout" else node
     major = int(re.sub(r"\D", "", node.split(".")[0]) or 0) if node else 0
     report(major >= 18, "Node.js", node or "not found", "install Node.js 18 or later")
     report(bool(toolchain.which("npx")), "npx", toolchain.which("npx") or "not found",
@@ -73,9 +76,14 @@ def main() -> int:
            "install Google Chrome or Microsoft Edge, or set CHROME_PATH")
 
     marp = toolchain.marp_base()
-    version = _version(marp + ["--version"]) if marp else None
-    report(bool(version), "Marp CLI", version or f"@{toolchain.marp_version()} not runnable",
-           "needs Node.js and network access once (npx downloads it)")
+    # The first npx run downloads Marp CLI, which can take minutes on a cold cache.
+    version = _version(marp + ["--version"], timeout=600) if marp else None
+    if version == "timeout":
+        report(False, "Marp CLI", f"@{toolchain.marp_version()} timed out (npx download)",
+               "run `npm install` in the repository root to install it locally, then retry")
+    else:
+        report(bool(version), "Marp CLI", version or f"@{toolchain.marp_version()} not runnable",
+               "needs Node.js and network access once (npx downloads it)")
 
     for module, pkg in (("pptx", "python-pptx"), ("PIL", "Pillow")):
         try:

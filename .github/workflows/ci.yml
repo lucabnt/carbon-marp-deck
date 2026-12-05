@@ -59,6 +59,8 @@ jobs:
           cache-dependency-path: pptx-export/dom/package-lock.json
       - name: Python packages
         run: pip install -r pptx-export/requirements.txt
+      - name: Marp CLI (pinned in package.json, installed locally instead of npx)
+        run: npm install --no-audit --no-fund
       - name: Converter packages (pinned)
         working-directory: pptx-export/dom
         run: npm ci --no-audit --no-fund
