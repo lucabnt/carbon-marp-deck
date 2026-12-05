@@ -74,7 +74,7 @@ built-in components.
 
 | Aspect | What the converter does |
 |---|---|
-| **Fonts** | For every run it detects which family of the CSS stack Chrome really drew with and names that family, including the weight faces of static fonts (the Light and SemiBold faces of Plex, `Segoe UI Semibold`). The bundled Plex web fonts, declared as Plex Sans / Serif / Mono, are mapped to the installed family names (`INSTALLED_FONT_NAMES` in `scripts/toolchain.py`). It also works, and when a custom deck uses other fonts. |
+| **Fonts** | For every run it detects which family of the CSS stack Chrome really drew with and names that family, including the weight faces of static fonts (the Light and SemiBold faces of Plex, `Segoe UI Semibold`). The bundled Plex web fonts, declared as Plex Sans / Serif / Mono, are mapped to the installed family names (`INSTALLED_FONT_NAMES` in `scripts/toolchain.py`). It also works when a custom deck uses other fonts. |
 | **Line breaks** | Every line ends where Chrome ended it: the wrap points are measured character by character and written as line breaks, and the text boxes do not wrap. `--reflow` keeps wrapping on instead. |
 | **Baselines** | Chrome and PowerPoint place text differently inside a line. The converter measures Chrome's first baseline and moves each text box so that PowerPoint's baseline lands on it. PowerPoint's rule was fitted on PowerPoint 365 renders of Plex Sans (Light, Regular, SemiBold), Serif and Mono, Segoe UI, Georgia, Consolas and Arial at 12–54 px: from 1.2 em the first baseline sits `0.760·L − 0.011·size` below the top (within 0.5 px for every font at 1.5 em), below about 1.2 em `1.024·L − 0.248·size`; the switch between the two depends slightly on the font. Single-line text therefore gets 1.5 em spacing (the pitch does not matter for one line); multi-line text keeps the CSS line height. |
 | **List markers** | Placed against the border box (outside markers) with Chrome's spacing; `disc`, `circle`, `square`, string markers such as `"–"`, numbers, letters and roman numerals. |
@@ -111,12 +111,11 @@ PowerPoint's dithering of light fills do not count).
 |---|---|---|
 | `template.md` | 0.25 % | 0.45 % |
 | `examples/00-full-showcase.md` (32 slides) | 0.37 % | 1.00 % |
-| all eight examples | 0.18–0.65 % | ≤ 1.00 % |
+| examples 00–07 | 0.18–0.65 % | ≤ 1.00 % |
 
 Measured in Plex. Slides that look identical can still score up to about 1 % because
 PowerPoint dithers light fills (table cells, tiles) when it exports PNG; `check_fidelity.py` fails
-a slide above 1.25 %. Before the font, line-break and baseline work above, `template.md` scored
-0.83 % (worst slide 1.55 %).
+a slide above 1.25 %. Examples 08–11 were added after this measurement.
 
 ## Checking a change
 
@@ -128,12 +127,11 @@ python tools/check_fidelity.py --keep out/  # visual comparison with the PDF (Wi
 
 ## Troubleshooting
 
+The common problems (browser, fonts, missing packages) are in the
+[README](../README.md#common-problems). Specific to the converter:
+
 | Symptom | Fix |
 |---|---|
-| `No Chrome/Edge found` | Install one or set `CHROME_PATH` |
-| `npm ci` fails | Run `npm ci` in `pptx-export/dom` and read the error (proxy, registry) |
-| `remote resource not loaded` warning | The deck uses an image or font from the web; the export loads local files only. Download it next to the deck and reference the local file |
 | Chrome does not start on Linux | Chrome needs its sandbox: allow unprivileged user namespaces, or set `CHROME_NO_SANDBOX=1` (containers running as root get it automatically) |
-| The PPTX shows another font than Plex | The Plex fonts are not installed on the machine that opens the PPTX: install the desktop fonts from the official Plex releases |
 | A line overflows its box after editing | Export with `--reflow`, or widen the text box in PowerPoint |
 | Something looks wrong only in the PPTX | Run with `--keep-html`, open the HTML in Chrome and compare |

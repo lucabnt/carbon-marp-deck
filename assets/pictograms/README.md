@@ -81,7 +81,7 @@ python tools/build_pictograms.py --package DIR   # or use an extracted package
 ```
 
 Requires `pip install pyyaml pymupdf` (maintainers only). To upgrade, change `CARBON_VERSION` in the script, run it, update
-the version in this file, in `NOTICE` and in the README, and review the new names against the
+the version in this file and in `NOTICE`, and review the new names against the
 exclusion list.
 
 Attribution: pictograms © the Carbon Design System contributors, Apache License 2.0.

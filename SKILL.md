@@ -198,7 +198,7 @@ content that runs past the bottom margin (Marp would cut it off in the PDF), wri
 `SLUG-preview/` (PDF, PNG and PPTX are produced in parallel). `--strict` makes every warning
 fail. The PPTX mirrors the PDF: same positions, the fonts Chrome used, the same line breaks.
 Add `--reflow` only if the user says the PPTX will be heavily edited in PowerPoint (paragraphs
-then re-wrap as they type, and line breaks may differ from the PDF). the Plex fonts are bundled,
+then re-wrap as they type, and line breaks may differ from the PDF). The Plex fonts are bundled,
 so the PDF is always in Plex.
 
 **The export is not finished while there are warnings or errors.** Loop:
